@@ -1,0 +1,19 @@
+#!/bin/sh
+#BSUB -J shiyubin
+#BSUB -n 2
+#BSUB -o %J.out
+#BSUB -e %J.err
+minimap2 -ax asm5 -t 8 CL15_hap1R.fasta Cn_A1.fasta > alignment.sam
+samtools view -bS alignment.sam -o alignment.bam  #sam文件转bam文件
+samtools sort alignment.bam -o alignment.sorted.bam  #对bam文件排序
+samtools index alignment.sorted.bam  #建立索引
+
+#!/bin/sh
+bioawk -c fastx '{
+    len = length($seq)
+    mid = int(len/2)
+    print ">"$name "_part1"
+    print substr($seq, 1, mid)
+    print ">"$name "_part2"  
+    print substr($seq, mid+1)
+}' Cn_A.fasta > split_Cn_A.fasta
